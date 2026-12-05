@@ -146,7 +146,7 @@
             compatible = "zmk,behavior-hold-tap";
             flavor = THUMB_HOLDING_TYPE;
             tapping-term-ms = <THUMB_HOLDING_TIME>;
-            quick-tap-ms = <THUMB_REPEAT_DECAY>; // enable repeat
+            quick-tap-ms = <175>; // enable repeat
             //global-quick-tap; // no typing streak
             retro-tap; // allow slow (hold-like) taps
             #binding-cells = <2>;
