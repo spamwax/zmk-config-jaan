@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 PROJECT_PATH="$(pwd)"
 BUILD_LOG_PATH="/tmp/_mydevcontainer_build.log"
-DEVCONTAINER_CMD=(devcontainer-insiders exec --workspace-folder "$PROJECT_PATH" -- direnv exec . just build all)
+DEVCONTAINER_CMD=(devcontainer-insiders exec --workspace-folder "$PROJECT_PATH" -- direnv exec . just)
 
-echo "Running protected pre-push checks..."
+echo "Running a full clean firmware build..."
 
 if ! command -v limactl >/dev/null 2>&1; then
     echo "limactl is not installed or is not on PATH. Exiting."
@@ -34,7 +34,7 @@ if ! RUNNING="$(docker ps --filter "label=devcontainer.local_folder=$PROJECT_PAT
 fi
 
 if [ -n "$RUNNING" ]; then
-    echo "Devcontainer is already running, building the firmware..."
+    echo "Devcontainer is already running, cleaning and reinitializing before building the firmware..."
 else
     echo "Devcontainer is not running. Starting it..."
 
@@ -48,7 +48,9 @@ else
     fi
 fi
 
-"${DEVCONTAINER_CMD[@]}"
+"${DEVCONTAINER_CMD[@]}" clean-all &&
+    "${DEVCONTAINER_CMD[@]}" init &&
+    "${DEVCONTAINER_CMD[@]}" build all
 SCRIPT_EXIT_CODE=$?
 
 printf "\n\n"
