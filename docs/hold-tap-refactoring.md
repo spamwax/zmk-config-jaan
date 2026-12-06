@@ -1,12 +1,12 @@
 # Jaan hold-tap refactoring notebook
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-06.
 
 ## Objective and current status
 
 Organize thumb hold-taps by functional purpose so each can be tuned independently without duplicating behaviors unnecessarily across macOS and Windows.
 
-Phase 1 and its binding-grid formatting follow-up are complete. On 2026-12-05, the user approved a local commit containing the refactor, formatting, and both project documentation files. Phases 2 through 7 are planned only and have not been authorized for implementation. The current configuration is authoritative; the values below record the Phase 1 snapshot and must be checked against the keymap before future edits.
+Phase 1 and its binding-grid formatting follow-up were committed as `d1f7d4d` with user approval. Phases 2 and 3 are complete; on 2026-12-06, the user approved their local commit with this notebook update: `tmb_num` uses `quick-tap-ms = <175>`, and `tmb_gui` omits both quick-tap and prior-idle properties. Phases 4 through 7 remain planned only and have not been authorized for implementation. The current configuration is authoritative; the Phase 1 property table below is a historical snapshot, and subsequent phase sections record later changes. Check the active keymap before future edits.
 
 Permanent project constraints and the build workflow are recorded in [AGENTS.md](../AGENTS.md).
 
@@ -95,12 +95,45 @@ The user requires each modified layer's complete binding grid to stay left-align
 - Verified all 48 binding cells per affected layer, their row membership, and shared column starts. Verified that removing whitespace from the before and after keymaps produces identical content, and reviewed the resulting diff with `git diff --check`.
 - The earlier Phase 1 builds remain the firmware validation baseline; no new build is needed for this whitespace-only keymap follow-up. No commit, push, or flash was performed during that follow-up.
 
+## Phase 2: Backspace/Numbers quick-tap — complete
+
+Authorized and implemented on 2026-12-05. In `config/jaan.keymap`, changed only `tmb_num`'s `quick-tap-ms` from 240 to 175 ms. This shortens the tap-then-hold window by 65 ms. The tapping term remains 170 ms; `retro-tap`, flavor, hold-trigger positions, and the `shft_bspc` mod-morph are unchanged.
+
+The shared macOS and Windows Numbers bindings use this updated behavior. No binding cells changed, so the aligned layer grids remain byte-for-byte unchanged. All other hold-taps, the gaming layer, protected files, and unrelated `todo.txt` are unchanged.
+
+### Verification completed on 2026-12-05
+
+- Reviewed the diff and passed `git diff --check`; the keymap diff contains exactly the one authorized property change.
+- Successfully ran `devcontainer-insiders exec -- direnv exec . just build all` from the repository root. Both configured keyboard halves produced UF2 firmware files in `.build/` and the standard `firmware/` output directory.
+- Compared all generated devicetree nodes and properties with the pre-change build snapshots: only `tmb_num`'s `quick-tap-ms` changed, from 240 to 175, on each half. Kconfig remained identical.
+- The builds reported the same deprecation warnings for `config/boards` and `NRF_STORE_REBOOT_TYPE_GPREGRET` seen in Phase 1. The standard command used the cached dev shell successfully; the earlier Nix download workaround was not needed.
+- Hardware repetition and typing feel have not been tested. When hardware testing is authorized, evaluate tap-then-hold Backspace repetition, the shorter repeat window, and Shift+Backspace producing Delete.
+
+No commit, push, firmware flash, or later-phase tuning was performed for Phase 2.
+
+## Phase 3: Tab/GUI restrictions — complete
+
+Authorized and implemented on 2026-12-06. Removed `quick-tap-ms = <240>` and `require-prior-idle-ms = <170>` from `tmb_gui` in `config/jaan.keymap`. The local ZMK hold-tap schema defaults both omitted properties to `-1`, disabling their tap-forcing windows. The generated build headers confirm those effective values.
+
+Tab/GUI keeps `flavor = "hold-preferred"`, `tapping-term-ms = <170>`, `bindings = <&kp>, <&kp>`, and `#binding-cells = <2>`. Its macOS and Windows bindings remain `&tmb_gui LEFT_GUI TAB`. A recent tap or other recent typing no longer forces this behavior into a tap through those two restrictions; ordinary hold-preferred decisions still apply.
+
+All binding grids remain byte-for-byte unchanged. Phase 2's 175 ms Numbers quick-tap, gaming behavior, all other behaviors, protected files, `scripts/full_clean_build.sh` (including its existing logging code), and unrelated changes are preserved.
+
+### Verification completed on 2026-12-06
+
+- Compared the keymap with the pre-Phase 3 snapshot: exactly the two authorized property lines were removed. Reviewed the diff and passed `git diff --check`.
+- Successfully ran `devcontainer-insiders exec -- direnv exec . just build all`; both configured halves produced UF2 firmware files in `.build/` and `firmware/`. The full-clean script was not run.
+- Compared generated devicetrees against the pre-change build snapshots: only the two removed `tmb_gui` properties differ on each half; all other nodes and properties and both Kconfig files are unchanged.
+- Verified each half's generated header resolves `quick-tap-ms` and `require-prior-idle-ms` for `tmb_gui` to `-1` and retains the 170 ms tapping term.
+- Builds emitted deprecation warnings for `config/boards` and `NRF_STORE_REBOOT_TYPE_GPREGRET`, plus unused `ssd1306_driver_api` and `ssd1306_init` warnings from the SSD1306 display driver. No display or build-configuration code was changed.
+- Hardware typing and modifier behavior remain untested. When hardware testing is authorized, check Tab taps and GUI holds immediately after typing and after repeated Tab taps.
+
+No commit, push, firmware flash, logging-code changes, or Phase 4–7 tuning was performed for Phase 3.
+
 ## Remaining phases — not implemented
 
 | Phase | Planned work                                                        | Decision still required                                                                             |
 | ----- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 2     | Tune Backspace/Numbers quick-tap, targeting 175 ms                  | Confirm the actual change and evaluate repetition; current value remains 240 ms.                    |
-| 3     | Remove prior-idle and quick-tap restrictions from Tab/GUI           | Confirm the exact property changes; current values remain 170 ms prior-idle and 240 ms quick-tap.   |
 | 4     | Disable quick-tap and retro-tap for Escape/Cursor                   | Confirm the exact property changes; current quick-tap remains 240 ms and retro-tap remains enabled. |
 | 5     | Independently tune Delete/Symbols repetition and retro-tap          | Timing and flag choices are not yet decided.                                                        |
 | 6     | Independently tune Space/Macros and Space/Shortcuts                 | Timing and flag choices are not yet decided.                                                        |
@@ -116,4 +149,4 @@ From the repository root, use the user's command:
 devcontainer-insiders exec -- direnv exec . just build all
 ```
 
-This preferred command was supplied after the Phase 1 builds. It has not itself been executed in this chat. Use it for future firmware validation rather than reproducing the temporary cached-environment workaround.
+This preferred command was supplied after the Phase 1 builds and successfully executed for Phases 2 and 3. Continue using it for future firmware validation rather than reproducing the temporary cached-environment workaround.
