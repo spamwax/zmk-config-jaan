@@ -449,6 +449,51 @@
             retro-tap;
         };
 
+        tmb_cur: thumb_cursor {
+            compatible = "zmk,behavior-hold-tap";
+            bindings = <&mo>, <&kp>;
+
+            #binding-cells = <2>;
+            quick-tap-ms = <240>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <170>;
+            retro-tap;
+        };
+
+        tmb_sym: thumb_symbols {
+            compatible = "zmk,behavior-hold-tap";
+            bindings = <&mo>, <&kp>;
+
+            #binding-cells = <2>;
+            quick-tap-ms = <240>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <170>;
+            retro-tap;
+        };
+
+        tmb_mac: thumb_macros {
+            compatible = "zmk,behavior-hold-tap";
+            bindings = <&mo>, <&kp>;
+
+            #binding-cells = <2>;
+            quick-tap-ms = <240>;
+            flavor = "balanced";
+            tapping-term-ms = <170>;
+            retro-tap;
+        };
+
+        tmb_sht: thumb_shortcuts {
+            compatible = "zmk,behavior-hold-tap";
+            bindings = <&mo>, <&kp>;
+
+            #binding-cells = <2>;
+            quick-tap-ms = <210>;
+            require-prior-idle-ms = <150>;
+            flavor = "balanced";
+            tapping-term-ms = <170>;
+            hold-trigger-key-positions = <36 37 38 27 26 25 13 14 15>;
+        };
+
         mmt: my_mod_tap {
             compatible = "zmk,behavior-hold-tap";
             bindings = <&kp>, <&kp>;
@@ -502,7 +547,7 @@
             mods = <(MOD_RSFT|MOD_LSFT)>;
         };
 
-        tmb_mrph_del: thumb_morph_delete {
+        tmb_num: thumb_numbers {
             compatible = "zmk,behavior-hold-tap";
             flavor = "hold-preferred";
             tapping-term-ms = <170>;
@@ -574,7 +619,7 @@
             release-after-ms = <1000>;
         };
 
-        modtap: mdtap_hold {
+        tmb_gui: thumb_gui {
             compatible = "zmk,behavior-hold-tap";
             bindings = <&kp>, <&kp>;
 
@@ -628,24 +673,24 @@
         mac {
             display-name = "mac";
             bindings = <
-                     &kp NUMBER_2  &kp NUMBER_3                  &kp NUMBER_4                                                                   &kp LEFT_BRACKET  &kp LS(LA(LC(LG(RIGHT_BRACKET))))  &kp RIGHT_BRACKET
-&ltl 4 GRAVE  &kp W  &kp G         &kp M                         &kp L              &dqt_sqt              &kp SEMICOLON                         &kp U             &kp O                              &kp B              &mmt LS(LA(RCTRL)) V  &trans
-&hl LSHFT Z   &kp D  &kp S         &hl LEFT_ALT T                &hl LCTRL N        &kp COMMA             &kp PERIOD                            &hr RCTRL A       &hr RIGHT_ALT E                    &kp I              &hr RIGHT_GUI H       &hr RSHFT Q
-              &kp F  &kp X         &kp C                         &kp R              &ltl 7 SLASH          &mmt LS(LA(LC(LEFT_GUI))) UNDERSCORE  &kp P             &kp Y                              &kp J              &kp K
-                                                                                    &ltl 10 SPACE         &dash_bslh_tap
-                                   &tmb_hold_preferred 6 ESCAPE  &tmb_mrph_del 5 0  &modtap LEFT_GUI TAB  &trans                                &tmb 8 SPACE      &tmb_hold_preferred 4 DELETE
+                     &kp NUMBER_2  &kp NUMBER_3       &kp NUMBER_4                                                                 &kp LEFT_BRACKET  &kp LS(LA(LC(LG(RIGHT_BRACKET))))  &kp RIGHT_BRACKET
+&ltl 4 GRAVE  &kp W  &kp G         &kp M              &kp L         &dqt_sqt                 &kp SEMICOLON                         &kp U             &kp O                              &kp B              &mmt LS(LA(RCTRL)) V  &trans
+&hl LSHFT Z   &kp D  &kp S         &hl LEFT_ALT T     &hl LCTRL N   &kp COMMA                &kp PERIOD                            &hr RCTRL A       &hr RIGHT_ALT E                    &kp I              &hr RIGHT_GUI H       &hr RSHFT Q
+              &kp F  &kp X         &kp C              &kp R         &ltl 7 SLASH             &mmt LS(LA(LC(LEFT_GUI))) UNDERSCORE  &kp P             &kp Y                              &kp J              &kp K
+                                                                    &tmb_sht 10 SPACE        &dash_bslh_tap
+                                   &tmb_cur 6 ESCAPE  &tmb_num 5 0  &tmb_gui LEFT_GUI TAB    &trans                                &tmb_mac 8 SPACE  &tmb_sym 4 DELETE
             >;
         };
 
         windows {
             display-name = "win";
             bindings = <
-                          &trans  &trans                     &trans                                                                    &trans        &kp LC(LA(LS(LG(RIGHT_BRACKET))))  &trans
-&ltl 4 GRAVE      &trans  &trans  &trans                     &trans             &dqt_sqt              &kp SEMI                         &trans        &trans                             &trans  &trans  &trans
-&hl LEFT_SHIFT Z  &trans  &trans  &hl LEFT_ALT T             &hl LCTRL N        &kp COMMA             &trans                           &trans        &trans                             &trans  &trans  &trans
-                  &trans  &trans  &trans                     &trans             &ltl 7 FSLH           &mmt LS(LA(LC(LEFT_GUI))) UNDER  &trans        &trans                             &trans  &trans
-                                                                                &ltl 10 SPACE         &dash_bslh_tap
-                                  &tmb_hold_preferred 6 ESC  &tmb_mrph_del 5 0  &modtap LEFT_GUI TAB  &trans                           &tmb 8 SPACE  &trans
+                          &trans  &trans          &trans                                                                  &trans            &kp LC(LA(LS(LG(RIGHT_BRACKET))))  &trans
+&ltl 4 GRAVE      &trans  &trans  &trans          &trans        &dqt_sqt                 &kp SEMI                         &trans            &trans                             &trans  &trans  &trans
+&hl LEFT_SHIFT Z  &trans  &trans  &hl LEFT_ALT T  &hl LCTRL N   &kp COMMA                &trans                           &trans            &trans                             &trans  &trans  &trans
+                  &trans  &trans  &trans          &trans        &ltl 7 FSLH              &mmt LS(LA(LC(LEFT_GUI))) UNDER  &trans            &trans                             &trans  &trans
+                                                                &tmb_sht 10 SPACE        &dash_bslh_tap
+                                  &tmb_cur 6 ESC  &tmb_num 5 0  &tmb_gui LEFT_GUI TAB    &trans                           &tmb_mac 8 SPACE  &trans
             >;
         };
 
